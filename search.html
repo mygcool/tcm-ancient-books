@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>篇目检索 · 中医古籍库</title>
+<link rel="stylesheet" href="assets/tcm.css">
+</head><body>
+<header><div class="hbar">
+<div class="brand">中医古籍库<small>全本 701 部 · 篇目检索</small></div>
+<div class="tabs"><a href="index.html">书架</a><a href="search.html" class="on">篇目检索</a></div>
+<div class="fs"><span>字号</span><button onclick="setFs(-1)">A－</button><button onclick="setFs(1)">A＋</button></div>
+</div></header>
+<main>
+<div class="hero"><h1>篇目检索</h1>
+<p>覆盖全部 701 部书的 143,601 个篇名，支持书名、篇名关键词，如「太阳病」「本草」「灸」<br>
+需要全文检索（查方名、药名出现在哪本书哪一行），请用离线包里的「全文检索.bat」</p></div>
+<div class="sbox"><input id="q" placeholder="输入篇名或书名关键词" autocomplete="off"></div>
+<div class="res" id="res"></div>
+</main>
+<footer>篇目数据来自原书 &lt;篇名&gt; 标记，与原书目录一致。</footer>
+<script src="assets/sections.js"></script>
+<script>
+var res=document.getElementById('res'),q=document.getElementById('q');
+var SECTIONS=window.SECTIONS||[];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function run(){var k=q.value.trim();
+ if(!k){res.innerHTML='';return;}
+ var out=[],n=0;
+ for(var i=0;i<SECTIONS.length&&n<60;i++){var bk=SECTIONS[i],file=bk[0],bt=bk[1],tt=bk[2],per=0;
+  var bookHit=bt.indexOf(k)>-1;
+  for(var j=0;j<tt.length&&n<60&&per<3;j++){
+   var tHit=tt[j].indexOf(k)>-1;
+   if(!tHit&&!bookHit)continue;
+   if(!tHit&&j>2)continue;
+   per++;n++;out.push('<a class="ritem" href="books/'+file+'#s'+j+'"><b>'+esc(tt[j])+'</b><i>'+esc(bt)+'</i></a>');
+  }}
+ res.innerHTML=out.length?out.join(''):'<div class="empty">未检索到相关篇目</div>';
+ if(n>=60)res.insertAdjacentHTML('beforeend','<div class="empty">仅显示前 60 条，请输入更精确的词</div>');}
+q.addEventListener('input',run);
+(function(){var m=location.search.match(/q=([^&]+)/);if(m){q.value=decodeURIComponent(m[1]);run();}})();
+</script>
+<script>
+function setFs(d){var c=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'));
+c=Math.min(27,Math.max(14,c+d));document.documentElement.style.setProperty('--fs',c+'px');localStorage.setItem('tcm_fs',c);}
+(function(){var v=localStorage.getItem('tcm_fs');if(v)document.documentElement.style.setProperty('--fs',v+'px');})();
+</script>
+</body></html>
